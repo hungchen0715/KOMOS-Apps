@@ -1,0 +1,7 @@
+*.sh text eol=lf
+*.command text eol=lf
+*.yml text eol=lf
+*.swift text eol=lf
+*.pbxproj text eol=lf
+*.xcscheme text eol=lf
+macos-app/HSAD_KOMOS_Suite.app/Contents/MacOS/HSAD_KOMOS_Suite text eol=lf

@@ -1,0 +1,33 @@
+#!/bin/bash
+set -e
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+APP_ROOT="$(cd "$SCRIPT_DIR/../../../.." && pwd)"
+export KOMOS_ROOT="$APP_ROOT"
+cd "$APP_ROOT"
+
+# Auto-install Mixxx 2.5 controller preset into macOS Mixxx folders if present
+for MIXXX_DIR in   "$HOME/Library/Containers/org.mixxx.mixxx/Data/Library/Application Support/Mixxx/controllers"   "$HOME/Library/Application Support/Mixxx/controllers"; do
+  if [ -d "$(dirname "$MIXXX_DIR")" ]; then
+    mkdir -p "$MIXXX_DIR"
+    cp -f "$APP_ROOT/dj-control/mixxx-mapping/HSAD_KOMOS_Console.midi.xml" "$MIXXX_DIR/" 2>/dev/null || true
+    cp -f "$APP_ROOT/dj-control/mixxx-mapping/HSAD_KOMOS_Console.scripts.js" "$MIXXX_DIR/" 2>/dev/null || true
+  fi
+done
+
+VENV_DIR="$APP_ROOT/.venv-macos"
+PY_BIN=""
+if [ -x "$VENV_DIR/bin/python3" ]; then
+  PY_BIN="$VENV_DIR/bin/python3"
+else
+  SYS_PY="$(command -v python3 || echo /opt/homebrew/bin/python3)"
+  if [ ! -x "$SYS_PY" ]; then
+    osascript -e 'display dialog "Python 3 not found. Please install Python 3 from python.org or Homebrew (brew install python), or run Install_and_Run_macOS.command." buttons {"OK"} default button 1'
+    exit 1
+  fi
+  "$SYS_PY" -m venv "$VENV_DIR"
+  "$VENV_DIR/bin/pip" install --quiet --upgrade pip
+  "$VENV_DIR/bin/pip" install --quiet aiohttp mido python-rtmidi qrcode pillow
+  PY_BIN="$VENV_DIR/bin/python3"
+fi
+
+exec "$PY_BIN" "$APP_ROOT/launcher/hsad_komos_suite.py"

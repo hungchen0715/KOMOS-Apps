@@ -1,0 +1,59 @@
+name: Build & Publish KOMOS Apps (iOS IPA + macOS)
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag to attach built assets to (e.g. v2.5.0)"
+        required: false
+        default: "v2.5.0"
+  push:
+    branches: [ main ]
+    tags: [ "v*" ]
+
+permissions:
+  contents: write
+
+jobs:
+  build-apple-apps:
+    name: Build iPhone/iPad IPA (Sideloadly) & macOS Bundle
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compile Universal arm64 iPhone + iPad IPA
+        working-directory: ios-app
+        run: |
+          chmod +x build_ipa_for_sideloadly.sh
+          ./build_ipa_for_sideloadly.sh
+
+      - name: Package macOS App Bundle
+        run: |
+          chmod +x macos-app/HSAD_KOMOS_Suite.app/Contents/MacOS/HSAD_KOMOS_Suite macos-app/Install_and_Run_macOS.command macos-app/build_macos_dmg.sh
+          zip -qr HSAD_KOMOS_Suite_macOS.zip macos-app/
+
+      - name: Upload Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: KOMOS_Apple_Apps
+          path: |
+            ios-app/HSAD_KOMOS_iPhone_iPad.ipa
+            HSAD_KOMOS_Suite_macOS.zip
+
+      - name: Attach IPA & macOS Bundle to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ github.event.inputs.release_tag }}"
+          if [ -z "$TAG" ]; then
+            if [[ "${{ github.ref }}" == refs/tags/* ]]; then
+              TAG="${{ github.ref_name }}"
+            else
+              TAG="v2.5.0"
+            fi
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" ios-app/HSAD_KOMOS_iPhone_iPad.ipa HSAD_KOMOS_Suite_macOS.zip --clobber
+          else
+            gh release create "$TAG" ios-app/HSAD_KOMOS_iPhone_iPad.ipa HSAD_KOMOS_Suite_macOS.zip               --title "HSAD x KOMOS Suite $TAG"               --notes "Automated build of Universal iPhone/iPad IPA (Sideloadly) and macOS App Bundle."
+          fi

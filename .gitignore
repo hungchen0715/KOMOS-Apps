@@ -1,0 +1,6 @@
+ios-app/build/
+ios-app/Payload/
+ios-app/*.ipa
+*.zip
+*.dmg
+.DS_Store

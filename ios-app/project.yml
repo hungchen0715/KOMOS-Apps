@@ -1,0 +1,23 @@
+name: HSAD_KOMOS
+options:
+  bundleIdPrefix: com.hsad.komos
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  HSAD_KOMOS:
+    type: application
+    platform: iOS
+    sources:
+      - path: HSAD_KOMOS
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hsad.komos.ios
+        PRODUCT_NAME: HSAD_KOMOS
+        INFOPLIST_FILE: HSAD_KOMOS/Info.plist
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        MARKETING_VERSION: "2.5.0"
+        CURRENT_PROJECT_VERSION: "1"
+        CODE_SIGN_STYLE: Automatic
+        SUPPORTS_MACCATALYST: NO
